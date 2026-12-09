@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=ranger
-Comment=Launches the ranger file manager
+Name=Danger
+Comment=Launches the Danger file manager
 Icon=utilities-terminal
 Terminal=true
-Exec=ranger
+Exec=danger
 Categories=ConsoleOnly;System;FileTools;FileManager
 MimeType=inode/directory;
 Keywords=File;Manager;Browser;Explorer;Launcher;Vi;Vim;Python

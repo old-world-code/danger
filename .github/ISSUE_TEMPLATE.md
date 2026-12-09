@@ -4,13 +4,13 @@
 
     1. Was this issue already reported?  Please do a quick search.
     2. Maybe the problem is solved in the current master branch already?
-       Simply clone ranger's git repository and run ./ranger.py to find out.
+       Clone the Danger repository and run ./danger.py to find out.
     3. Provide all the relevant information, as outlined in this template.
        Feel free to remove any sections you don't need.
 -->
 
 #### Runtime Environment
-<!-- Retrieve Python/ranger version and locale with `ranger --version` -->
+<!-- Retrieve Python and Danger versions and locale with `danger --version` -->
 - Operating system and version: 
 - Terminal emulator and version: 
 - Python version: 

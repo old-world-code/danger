@@ -21,7 +21,7 @@ from ranger import VERSION
 LOG = getLogger(__name__)
 
 VERSION_MSG = [
-    'ranger version: {0}'.format(VERSION),
+    'Danger version: {0}'.format(VERSION),
     'Python version: {0}'.format(' '.join(line.strip() for line in sys.version.splitlines())),
     'Locale: {0}'.format('.'.join(str(s) for s in locale.getlocale())),
 ]
@@ -140,7 +140,7 @@ def main(
             return 0
 
         if not sys.stdin.isatty():
-            sys.stderr.write("Error: Must run ranger from terminal\n")
+            sys.stderr.write("Error: Must run danger from a terminal\n")
             raise SystemExit(1)
 
         if fm.username == 'root':
@@ -196,7 +196,7 @@ def main(
 
         if int(os.environ[level]) > 1:
             warning = 'Warning:'
-            nested_warning = "You're in a nested ranger instance!"
+            nested_warning = "You're in a nested Danger or Ranger instance!"
             warn_when_nested = fm.settings.nested_ranger_warning.lower()
             if warn_when_nested == 'true':
                 fm.notify(' '.join((warning, nested_warning)), bad=False)
@@ -208,7 +208,7 @@ def main(
             import cProfile
             import pstats
             ranger.__fm = fm  # pylint: disable=protected-access
-            profile_file = tempfile.gettempdir() + '/ranger_profile'
+            profile_file = tempfile.gettempdir() + '/danger_profile'
             cProfile.run('ranger.__fm.loop()', profile_file)
             profile = pstats.Stats(profile_file, stream=sys.stderr)
         else:
@@ -224,8 +224,8 @@ def main(
             pass
         exit_msg += '''
 {0}
-ranger crashed. Please report this traceback at:
-https://github.com/ranger/ranger/issues
+Danger crashed. Please report this traceback at:
+https://github.com/the-third-mountain/danger/issues
 '''.format(ex_traceback)
 
         exit_code = 1
@@ -280,7 +280,7 @@ def __get_home_directory():
 def xdg_path(env_var):
     path = os.environ.get(env_var)
     if path and os.path.isabs(path):
-        return os.path.join(path, 'ranger')
+        return os.path.join(path, 'danger')
     return None
 
 
@@ -310,18 +310,18 @@ def parse_arguments():
                       help="copy the default configs to the local config directory. "
                       "Possible values: all, rc, rifle, commands, commands_full, scope")
     parser.add_option('--choosefile', type='string', metavar='OUTFILE',
-                      help="Makes ranger act like a file chooser. When opening "
+                      help="Makes Danger act like a file chooser. When opening "
                       "a file, it will quit and write the name of the selected "
                       "file to OUTFILE.")
     parser.add_option('--choosefiles', type='string', metavar='OUTFILE',
-                      help="Makes ranger act like a file chooser for multiple files "
+                      help="Makes Danger act like a file chooser for multiple files "
                       "at once. When opening a file, it will quit and write the name "
                       "of all selected files to OUTFILE.")
     parser.add_option('--choosedir', type='string', metavar='OUTFILE',
-                      help="Makes ranger act like a directory chooser. When ranger quits"
+                      help="Makes Danger act like a directory chooser. When Danger quits"
                       ", it will write the name of the last visited directory to OUTFILE")
     parser.add_option('--selectfile', type='string', metavar='filepath',
-                      help="Open ranger with supplied file selected.")
+                      help="Open Danger with supplied file selected.")
     parser.add_option('--show-only-dirs', action='store_true',
                       help="Show only directories, no files or links")
     parser.add_option('--list-unused-keys', action='store_true',
@@ -353,7 +353,7 @@ def parse_arguments():
 
     if args.clean:
         from tempfile import mkdtemp
-        args.cachedir = mkdtemp(suffix='.ranger-cache')
+        args.cachedir = mkdtemp(suffix='.danger-cache')
         args.confdir = None
         args.datadir = None
 
@@ -398,7 +398,7 @@ def load_settings(  # pylint: disable=too-many-locals,too-many-branches,too-many
     fm.commands.load_commands_from_module(commands_default)
 
     if not clean:
-        system_confdir = os.path.join(os.sep, 'etc', 'ranger')
+        system_confdir = os.path.join(os.sep, 'etc', 'danger')
         if os.path.exists(system_confdir):
             sys.path.append(system_confdir)
         allow_access_to_confdir(ranger.args.confdir, True)
@@ -518,7 +518,7 @@ def allow_access_to_confdir(confdir, allow):
             if err.errno != EEXIST:  # EEXIST means it already exists
                 print("This configuration directory could not be created:")
                 print(confdir)
-                print("To run ranger without the need for configuration")
+                print("To run danger without the need for configuration")
                 print("files, use the --clean option.")
                 raise SystemExit
         else:

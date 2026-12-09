@@ -8,7 +8,7 @@
 
 #### RUNTIME ENVIRONMENT
 <!-- Details of your runtime environment -->
-<!-- Retrieve Python/ranger version and locale with `ranger -\-version` -->
+<!-- Retrieve Python and Danger versions and locale with `danger -\-version` -->
 - Operating system and version: 
 - Terminal emulator and version: 
 - Python version: 

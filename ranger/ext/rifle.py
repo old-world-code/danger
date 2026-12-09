@@ -304,6 +304,11 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
                 return argument in get_executables()
         elif function == 'terminal':
             return _is_terminal()
+        elif function == 'tty':
+            try:
+                return bool(re.search(argument, os.ttyname(0)))
+            except OSError:
+                return False
         elif function == 'number':
             if argument.isdigit():
                 self._skip = int(argument)
@@ -545,10 +550,11 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
 
 def find_conf_path():
     # Find configuration file path
-    if 'XDG_CONFIG_HOME' in os.environ and os.environ['XDG_CONFIG_HOME']:
-        conf_path = os.environ['XDG_CONFIG_HOME'] + '/ranger/rifle.conf'
+    config_home = os.environ.get('XDG_CONFIG_HOME')
+    if config_home and os.path.isabs(config_home):
+        conf_path = os.path.join(config_home, 'danger', 'rifle.conf')
     else:
-        conf_path = os.path.expanduser('~/.config/ranger/rifle.conf')
+        conf_path = os.path.expanduser('~/.config/danger/rifle.conf')
     default_conf_path = conf_path
     if not os.path.isfile(conf_path):
         conf_path = os.path.normpath(os.path.join(os.path.dirname(__file__),

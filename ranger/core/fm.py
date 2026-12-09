@@ -364,7 +364,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
                     if err.errno != EEXIST:  # EEXIST means it already exists
                         print("This configuration directory could not be created:")
                         print(ranger.args.confdir)
-                        print("To run ranger without the need for configuration")
+                        print("To run danger without the need for configuration")
                         print("files, use the --clean option.")
                         raise SystemExit
                 try:
@@ -385,15 +385,15 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
                      os.stat(self.confpath('scope.sh')).st_mode | stat.S_IXUSR)
         if which in ('all', 'rifle', 'scope', 'commands', 'commands_full', 'rc'):
             sys.stderr.write("\n> Please note that configuration files may "
-                             "change as ranger evolves.\n  It's completely up to you to "
+                             "change as Danger evolves.\n  It's completely up to you to "
                              "keep them up to date.\n")
             if os.environ.get('RANGER_LOAD_DEFAULT_RC', 'TRUE').upper() != 'FALSE':
-                sys.stderr.write("\n> To stop ranger from loading "
+                sys.stderr.write("\n> To stop Danger from loading "
                                  "\033[1mboth\033[0m the default and your custom rc.conf,\n"
                                  "  you can set the environment variable "
                                  "\033[1mRANGER_LOAD_DEFAULT_RC\033[0m to "
                                  "\033[1mFALSE\033[0m.\n"
-                                 "  WARNING: this will give you more maintenance work in the"
+                                 "  WARNING: this will give you more maintenance work in the "
                                  "long run,\n"
                                  "  like setting values for all new settings in the future.\n")
         else:

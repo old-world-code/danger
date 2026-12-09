@@ -394,7 +394,7 @@ class UI(  # pylint: disable=too-many-instance-attributes,too-many-public-method
                 pass
             else:
                 for fmt_tup in fmt_tups:
-                    sys.stdout.write("%sranger:%s%s" % fmt_tup)
+                    sys.stdout.write("%sdanger:%s%s" % fmt_tup)
                     sys.stdout.flush()
 
         self.win.refresh()
@@ -518,7 +518,7 @@ class UI(  # pylint: disable=too-many-instance-attributes,too-many-public-method
                 self._multiplexer_title = os.path.basename(
                     os.environ.get("SHELL", "shell"))
 
-            sys.stdout.write("\033kranger\033\\")
+            sys.stdout.write("\033kdanger\033\\")
             sys.stdout.flush()
 
     # Restore window name

@@ -21,7 +21,7 @@ def report(boolean, errormessage):
 
 def get_path_of_man_page():
     dirpath_of_this_file = os.path.dirname(__file__)
-    return os.path.join(dirpath_of_this_file, '..', 'doc', 'ranger.pod')
+    return os.path.join(dirpath_of_this_file, '..', 'doc', 'danger.pod')
 
 
 def read_manpage():

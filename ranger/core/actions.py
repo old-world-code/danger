@@ -989,12 +989,12 @@ class Actions(  # pylint: disable=too-many-instance-attributes,too-many-public-m
 
     def display_help(self):
         if 'man' in get_executables():
-            manualpath = self.relpath('../doc/ranger.1')
+            manualpath = self.relpath('../doc/danger.1')
             if os.path.exists(manualpath):
                 process = self.run(['man', manualpath])
                 if process.poll() != 16:
                     return
-            process = self.run(['man', 'ranger'])
+            process = self.run(['man', 'danger'])
             if process.poll() == 16:
                 self.notify("Could not find manpage.", bad=True)
         else:

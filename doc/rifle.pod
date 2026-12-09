@@ -1,6 +1,6 @@
 =head1 NAME
 
-rifle - ranger's file opener
+rifle - Danger's file opener
 
 
 
@@ -16,7 +16,7 @@ B<rifle> [B<--help>] [B<-f> I<FLAGS>] [B<-l>] [B<-p> I<KEYWORD>]
 =head1 DESCRIPTION
 
 rifle is a powerful file executor that allows for complex file type checking,
-written to meet the needs of the file manager I<ranger>.  rifle's strength lies
+written to meet the needs of the file manager I<Ranger>.  rifle's strength lies
 in automatically determining file types, depending on which programs are
 installed on the system, even without any user interaction.
 
@@ -68,15 +68,14 @@ Print a list of options and exit.
 
 =head1 FILES
 
-rifle shares configuration files with ranger, though ranger is not required in
-order to use rifle. The default configuration file F<rifle.conf> is expected
-to be at F<~/.config/ranger/rifle.conf>. However, this can be overridden with
-the B<-c> option. Note that due to the nature of the configuration, rifle will
-only read one file, it will not read the defaults in addition.
+rifle reads the same F<rifle.conf> as Danger. The path is
+F<~/.config/danger/rifle.conf> or F<$XDG_CONFIG_HOME/danger/rifle.conf> when
+XDG_CONFIG_HOME is absolute. The B<-c> option selects a different file.
+rifle reads a single configuration file.
 
 This file specifies patterns for determining the commands to open files with.
 The syntax is described in the comments of the default F<rifle.conf> that ships
-with ranger.  To obtain it, you need to run: C<ranger --copy-config=rifle>
+with Danger. Run C<danger --copy-config=rifle> to copy it.
 
 
 

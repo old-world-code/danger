@@ -1,4 +1,5 @@
 flake8
+Pillow>=9.1
 pylint
 pytest
 setuptools

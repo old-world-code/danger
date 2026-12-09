@@ -1,22 +1,12 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-NAME = ranger
-VERSION = $(shell grep -m 1 -o '[0-9]\+\(\.\S\+\)\+' README.md)
+NAME = danger
+VERSION = $(shell $(PYTHON) -c 'from ranger import __version__; print(__version__)')
 NAME_RIFLE = rifle
 VERSION_RIFLE = $(VERSION)
 SNAPSHOT_NAME ?= $(NAME)-$(VERSION)-$(shell git rev-parse HEAD | cut -b 1-8).tar.gz
-# Find suitable python version (need python >= 2.6 or 3.1):
-PYTHON ?= $(shell \
-	     (which python3) \
-	     || (python -c 'import sys; sys.exit(sys.version < "2.6")' && \
-	      which python) \
-	     || (python2 -c 'import sys; sys.exit(sys.version < "2.6")' && \
-	         which python2) \
-	   )
-ifeq ($(PYTHON),)
-  $(error No suitable python found.)
-endif
+PYTHON ?= python3
 SETUPOPTS ?= '--record=install_log.txt'
 DOCDIR ?= doc/pydoc
 DESTDIR ?= /
@@ -41,7 +31,7 @@ options: help
 	@echo 'DESTDIR = $(DESTDIR)'
 
 help:
-	@echo 'make:                 Test and compile ranger.'
+	@echo 'make:                 Test and compile $(NAME).'
 	@echo 'make install:         Install $(NAME)'
 	@echo 'make pypi_sdist:      Release a new sdist to PyPI'
 	@echo 'make clean:           Remove the compiled files (*.pyc, *.pyo)'
@@ -88,7 +78,7 @@ TEST_PATHS_MAIN = \
 	) \
 	./ranger/__init__.py \
 	$(shell find ./doc/tools ./examples -type f -name '*.py') \
-	./ranger.py \
+	./danger.py \
 	./setup.py \
 	./tests
 TEST_PATH_CONFIG = ./ranger/config
@@ -135,11 +125,11 @@ test_other:
 test: test_py test_shellcheck
 	@echo "$(bold)Finished testing: All tests passed!$(normal)"
 
-doc/ranger.1: doc/ranger.pod
-	pod2man --stderr --center='ranger manual' \
+doc/danger.1: doc/danger.pod
+	pod2man --stderr --center='Danger manual' \
 		--date='$(NAME)-$(VERSION)' \
 		--release=$(shell date -u '+%Y-%m-%d') \
-		doc/ranger.pod doc/ranger.1
+		doc/danger.pod doc/danger.1
 
 doc/rifle.1: doc/rifle.pod
 	pod2man --stderr --center='rifle manual' \
@@ -147,10 +137,10 @@ doc/rifle.1: doc/rifle.pod
 		--release=$(shell date -u '+%Y-%m-%d') \
 		doc/rifle.pod doc/rifle.1
 
-man: doc/ranger.1 doc/rifle.1
+man: doc/danger.1 doc/rifle.1
 
 manhtml:
-	pod2html doc/ranger.pod --outfile=doc/ranger.1.html
+	pod2html doc/danger.pod --outfile=doc/danger.1.html
 
 cleandoc:
 	test -d $(DOCDIR) && rm -- $(DOCDIR)/*.html || true

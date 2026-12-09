@@ -12,7 +12,7 @@ know about the color of a part of the titlebar now.
 
 The default context tags are specified in `/ranger/gui/context.py` in the
 constant `CONTEXT_KEYS`. Custom tags can be specified in a custom plugin file in
-`~/.config/ranger/plugins/`. The code to use follows.
+`~/.config/danger/plugins/`. The code to use follows.
 
 ```python
 # Import the class
@@ -112,14 +112,14 @@ Specify a Colorscheme
 
 Colorschemes are searched for in these directories:
 
-- `~/.config/ranger/colorschemes/`
+- `~/.config/danger/colorschemes/`
 - `/path/to/ranger/colorschemes/`
 
 To specify which colorscheme to use, change the option `colorscheme` in your
 rc.conf: `set colorscheme default`.
 
 This means, use the colorscheme contained in either
-`~/.config/ranger/colorschemes/default.py` or
+`~/.config/danger/colorschemes/default.py` or
 `/path/to/ranger/colorschemes/default.py`.
 
 Adapt a colorscheme

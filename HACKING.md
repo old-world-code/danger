@@ -78,15 +78,15 @@ Adding colorschemes
   `ranger.colorschemes.default.Default` and override the `use` method, as it is
   done in the `Jungle` colorscheme.
 
-* Add this line to your `~/.config/ranger/rc.conf`:
+* Add this line to your `~/.config/danger/rc.conf`:
   `set colorscheme myscheme`
 
 
 Change which programs start which file types
 --------------------------------------------
 
-Edit the configuration file `~/.config/ranger/rifle.conf`. The default one can
-be obtained by running `ranger --copy-config rifle`.
+Edit the configuration file `~/.config/danger/rifle.conf`. The default one can
+be obtained by running `danger --copy-config rifle`.
 
 
 Change which file extensions have which mime type

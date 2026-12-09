@@ -57,14 +57,14 @@ class InstallLib(install_lib):
 
 def main():
     setup(
-        name='ranger-fm',
-        description='Vim-like file manager',
+        name='danger-fm',
+        description='Vim-like file manager with image previews',
         long_description=ranger.__doc__,
         version=ranger.__version__,
         author=ranger.__author__,
         author_email=ranger.__email__,
         license=ranger.__license__,
-        url='https://ranger.fm',
+        url='https://github.com/the-third-mountain/danger',
         keywords='file-manager vim console file-launcher file-preview',
         classifiers=[
             'Environment :: Console',
@@ -76,42 +76,37 @@ def main():
             'Operating System :: MacOS',
             'Operating System :: POSIX',
             'Operating System :: Unix',
-            'Programming Language :: Python :: 2.6',
-            'Programming Language :: Python :: 2.7',
-            'Programming Language :: Python :: 3.1',
-            'Programming Language :: Python :: 3.2',
-            'Programming Language :: Python :: 3.3',
-            'Programming Language :: Python :: 3.4',
-            'Programming Language :: Python :: 3.5',
-            'Programming Language :: Python :: 3.6',
+            'Programming Language :: Python :: 3',
             'Topic :: Desktop Environment :: File Managers',
             'Topic :: Utilities',
         ],
+        install_requires=['Pillow>=9.1'],
+        python_requires='>=3.8',
 
         cmdclass={'install_lib': InstallLib},
 
         scripts=scripts_hack(
-            ('ranger.py', 'ranger'),
+            ('danger.py', 'danger'),
             ('ranger/ext/rifle.py', 'rifle'),
         ),
         data_files=[
             ('share/applications', [
-                'doc/ranger.desktop',
+                'doc/danger.desktop',
             ]),
             ('share/man/man1', [
-                'doc/ranger.1',
+                'doc/danger.1',
                 'doc/rifle.1',
             ]),
-            ('share/doc/ranger', [
+            ('share/doc/danger', [
                 'doc/colorschemes.md',
                 'CHANGELOG.md',
                 'HACKING.md',
                 'README.md',
             ]),
-            ('share/doc/ranger/config', findall('doc/config')),
-            ('share/doc/ranger/config/colorschemes', findall('doc/config/colorschemes')),
-            ('share/doc/ranger/examples', findall('examples')),
-            ('share/doc/ranger/tools', findall('doc/tools')),
+            ('share/doc/danger/config', findall('doc/config')),
+            ('share/doc/danger/config/colorschemes', findall('doc/config/colorschemes')),
+            ('share/doc/danger/examples', findall('examples')),
+            ('share/doc/danger/tools', findall('doc/tools')),
         ],
         package_data={
             'ranger': [

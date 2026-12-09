@@ -21,6 +21,7 @@ import struct
 import sys
 import warnings
 import json
+from io import BytesIO
 import mmap
 import threading
 from subprocess import Popen, PIPE, check_call, check_output, CalledProcessError
@@ -154,8 +155,29 @@ def register_image_displayer(nickname=None):
 
 
 def get_image_displayer(registry_key):
+    if registry_key == 'auto':
+        registry_key = 'kitty' if _direct_kitty_supported() else 'ansi'
     image_displayer_class = IMAGE_DISPLAYER_REGISTRY[registry_key]
     return image_displayer_class()
+
+
+def _direct_kitty_supported():
+    term = os.environ.get('TERM', '')
+    return not (os.environ.get('TMUX') or term.startswith(('screen', 'tmux'))) and (
+        os.environ.get('TERM_PROGRAM') == 'yhwh-kitty-graphics' or term == 'xterm-kitty'
+    )
+
+
+def _load_preview_image(path, bounds):
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        raise ImageDisplayError("Image previews require Pillow")
+
+    with Image.open(path) as source:
+        image = ImageOps.exif_transpose(source).convert('RGBA')
+    image.thumbnail(bounds, Image.Resampling.LANCZOS)
+    return image
 
 
 class ImageDisplayer(object):
@@ -172,6 +194,68 @@ class ImageDisplayer(object):
 
     def quit(self):
         """Cleanup and close"""
+
+
+@register_image_displayer("ansi")
+class ANSIImageDisplayer(ImageDisplayer, FileManagerAware):
+    """Paint an image into ordinary terminal cells using half blocks."""
+
+    @staticmethod
+    def _color_codes(pixel, color_count):
+        red, green, blue = pixel
+        if color_count == (1 << 24):
+            color = '8;2;{0};{1};{2}'.format(red, green, blue)
+            return '3' + color, '4' + color
+        if color_count >= 256:
+            levels = [int(round(channel * 5 / 255)) for channel in pixel]
+            index = 16 + 36 * levels[0] + 6 * levels[1] + levels[2]
+            return '38;5;{0}'.format(index), '48;5;{0}'.format(index)
+        index = (red >= 128) + 2 * (green >= 128) + 4 * (blue >= 128)
+        return str(30 + index), str(40 + index)
+
+    # pylint: disable=too-many-positional-arguments,too-many-locals
+    def draw(self, path, start_x, start_y, width, height):
+        if width <= 0 or height <= 0:
+            return
+
+        color_count = curses.tigetnum('colors')
+        if os.environ.get('COLORTERM') in ('truecolor', '24bit'):
+            color_count = 1 << 24
+        image = _load_preview_image(path, (width, height * 2 if color_count >= 8 else height))
+        background = image.convert('RGB')
+        background.paste((0, 0, 0), mask=image.getchannel('A').point(lambda alpha: 255 - alpha))
+        pixels = background.load()
+        output = getattr(sys.stdout, 'buffer', sys.stdout)
+
+        with temporarily_moved_cursor(start_y, start_x):
+            if color_count < 8:
+                shades = ' .:-=+*#%@'
+                pixels = background.convert('L').load()
+                for y in range(image.height):
+                    move_cur(start_y + y, start_x)
+                    row = ''.join(shades[pixels[x, y] * 9 // 255] for x in range(image.width))
+                    output.write(row.encode('ascii'))
+                return
+
+            for y in range(0, image.height, 2):
+                move_cur(start_y + y // 2, start_x)
+                row = []
+                previous = None
+                for x in range(image.width):
+                    foreground, _ = self._color_codes(pixels[x, y], color_count)
+                    lower = pixels[x, y + 1] if y + 1 < image.height else (0, 0, 0)
+                    _, background_code = self._color_codes(lower, color_count)
+                    colors = (foreground, background_code)
+                    if colors != previous:
+                        row.append('\033[{0};{1}m'.format(*colors))
+                        previous = colors
+                    row.append('\u2580')
+                row.append('\033[0m')
+                output.write(''.join(row).encode('utf-8'))
+
+    def clear(self, start_x, start_y, width, height):
+        self.fm.ui.win.redrawwin()
+        self.fm.ui.win.refresh()
 
 
 @register_image_displayer("w3m")
@@ -720,6 +804,7 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         # the rest of the initializations that require reading stdio or raising exceptions
         # are delayed to the first draw call, since curses
         # and ranger exception handler are not online at __init__() time
+        self.direct = _direct_kitty_supported()
         self.needs_late_init = True
         # to init in _late_init()
         self.backend = None
@@ -864,6 +949,10 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
 
     # pylint: disable=too-many-positional-arguments
     def draw(self, path, start_x, start_y, width, height):
+        if self.direct:
+            self._draw_direct(path, start_x, start_y, width, height)
+            return
+
         self.image_id += 1
         # dictionary to store the command arguments for kitty
         # a is the display command, with T going for immediate output
@@ -939,12 +1028,38 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         else:
             raise ImageDisplayError('kitty graphics protocol replied "{r}"'.format(r=resp))
 
+    # pylint: disable=too-many-positional-arguments,too-many-locals
+    def _draw_direct(self, path, start_x, start_y, width, height):
+        if width <= 0 or height <= 0:
+            return
+
+        font_width, font_height = get_font_dimensions()
+        # Some PTYs (including YHWH's) report their size in cells only.
+        if not font_width or not font_height:
+            font_width, font_height = 10, 20
+        image = _load_preview_image(path, (width * font_width, height * font_height))
+        with BytesIO() as png:
+            image.save(png, format='PNG')
+            payload = base64.standard_b64encode(png.getvalue())
+
+        self.image_id = 1
+        cmds = {
+            'a': 'T', 't': 'd', 'f': 100, 'i': self.image_id, 'p': 1, 'C': 1, 'q': 2,
+            'c': (image.width + font_width - 1) // font_width,
+            'r': (image.height + font_height - 1) // font_height,
+        }
+        with temporarily_moved_cursor(start_y, start_x):
+            for cmd_str in self._format_cmd_str(cmds, payload=payload):
+                self._write(cmd_str)
+
     def clear(self, start_x, start_y, width, height):
         # let's assume that every time ranger call this
         # it actually wants just to remove the previous image
         # TODO: implement this using the actual x, y, since the protocol
         #       supports it
-        cmds = {'a': 'd', 'i': self.image_id}
+        if not self.image_id:
+            return
+        cmds = {'a': 'd', 'd': 'I', 'i': self.image_id, 'q': 2}
         for cmd_str in self._format_cmd_str(cmds):
             self._write(cmd_str)
         self.stdbout.flush()
@@ -960,10 +1075,12 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         if payload is not None:
             # we add the m key to signal a multiframe communication
             # appending the end (m=0) key to a single message has no effect
+            continuation = central_blk + b','
             while len(payload) > max_slice_len:
                 payload_blk, payload = payload[:max_slice_len], payload[max_slice_len:]
-                yield b'%s%s%s' % (central_blk, b',m=1;', payload_blk)
-            yield b'%s%s%s' % (central_blk, b',m=0;', payload)
+                yield b'%sm=1;%s' % (continuation, payload_blk)
+                continuation = b''
+            yield b'%sm=0;%s' % (continuation, payload)
         else:
             yield b'%s%s' % (central_blk, b';')
 

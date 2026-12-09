@@ -1,20 +1,19 @@
-#!/usr/bin/python -O
+#!/usr/bin/env python3
 # This file is part of ranger, the console file manager.  (coding: utf-8)
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
 # =====================
 # This embedded bash script can be executed by sourcing this file.
-# It will cd to ranger's last location after you exit it.
-# The first argument specifies the command to run ranger, the
-# default is simply "ranger". (Not this file itself!)
-# The other arguments are passed to ranger.
+# It will cd to Danger's last location after you exit it.
+# The first argument specifies the launcher, which defaults to "danger".
+# The other arguments are passed to Danger.
 """":
-temp_file="$(mktemp -t "ranger_cd.XXXXXXXXXX")"
-ranger="${1:-ranger}"
-if [ -n "$1" ]; then
+temp_file="$(mktemp -t "danger_cd.XXXXXXXXXX")"
+danger="${1:-danger}"
+if [ -n "${1:-}" ]; then
     shift
 fi
-"$ranger" --choosedir="$temp_file" -- "${@:-$PWD}"
+"$danger" --choosedir="$temp_file" -- "${@:-$PWD}"
 return_value="$?"
 if chosen_dir="$(cat -- "$temp_file")" && [ -n "$chosen_dir" ] && [ "$chosen_dir" != "$PWD" ]; then
     cd -- "$chosen_dir"
@@ -32,6 +31,6 @@ import sys
 ARGV = sys.argv[1:sys.argv.index('--')] if '--' in sys.argv else sys.argv[1:]
 sys.dont_write_bytecode = '-c' in ARGV or '--clean' in ARGV
 
-# Start ranger
-import ranger  # NOQA pylint: disable=import-self,wrong-import-position
+# Start Danger
+import ranger  # NOQA pylint: disable=wrong-import-position
 sys.exit(ranger.main())  # pylint: disable=no-member

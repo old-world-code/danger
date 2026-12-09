@@ -117,7 +117,7 @@ ALLOWED_VALUES = {
     'line_numbers': ['false', 'absolute', 'relative'],
     'nested_ranger_warning': ['true', 'false', 'error'],
     'one_indexed': [False, True],
-    'preview_images_method': ['w3m', 'iterm2', 'terminology',
+    'preview_images_method': ['auto', 'ansi', 'w3m', 'iterm2', 'terminology',
                               'sixel', 'urxvt', 'urxvt-full',
                               'kitty', 'ueberzug'],
     'vcs_backend_bzr': ['disabled', 'local', 'enabled'],
