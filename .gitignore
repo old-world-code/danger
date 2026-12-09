@@ -11,7 +11,7 @@
 /doc/danger.1.html
 /install_log.txt
 /pytestdebug.log
-/danger_fm.egg-info
+*.egg-info/
 
 /stuff/*
 

@@ -24,15 +24,15 @@ mentioned in the list above.
 Test everything
 ----------------
 * [ ] `make test`
-* [ ] `./ranger.py [--clean]`
-* [ ] `ranger/ext/rifle.py`
+* [ ] `./danger.py [--clean]`
+* [ ] `src/ranger/ext/rifle.py`
 * [ ] `make install`
 
 Make a release commit
 ---------------------
 * [ ] Update the number in the `README`
-* [ ] Update `__version__` and `__release__` in `ranger/__init__.py`
-* [ ] Update `__version__` in `ranger/ext/rifle.py`
+* [ ] Update `__version__` and `__release__` in `src/ranger/__init__.py`
+* [ ] Update `__version__` in `src/ranger/ext/rifle.py`
 * [ ] `make man`
 * [ ] Write changelog entry
 * [ ] Think of a witty commit message
@@ -61,10 +61,9 @@ Update the website
 
 Make a PyPI release
 -------------------
-* [ ] `git clean --force -d -x`
-* [ ] `python setup.py sdist`
-* [ ] `gpg --local-user 0x00000000 --detach-sign --armor dist/*`
-* [ ] `twine upload dist/*`
+* [ ] Run the file manager tests with `make check`.
+* [ ] Upload to TestPyPI with `make push-test`, then try `make pull-test` and run `danger`.
+* [ ] Upload to PyPI with `make push-prod`.
 
 Announce the update
 -------------------
@@ -73,4 +72,4 @@ Announce the update
 
 Change back to before
 ---------------------
-* [ ] Change `__release__` in `ranger/__init__.py` back to `False`
+* [ ] Change `__release__` in `src/ranger/__init__.py` back to `False`

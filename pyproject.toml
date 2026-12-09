@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "philes"
+dynamic = ["version"]
+description = "Vim-like terminal file manager with image previews"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "Roman Zimbelmann", email = "hut@hut.pm" }]
+maintainers = [{ name = "The Third Mountain" }]
+dependencies = ["Pillow>=9.1"]
+keywords = ["file-manager", "vim", "console", "file-launcher", "file-preview"]
+classifiers = [
+    "Environment :: Console :: Curses",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Topic :: Desktop Environment :: File Managers",
+]
+
+[project.urls]
+Source = "https://github.com/the-third-mountain/danger"
+
+[project.scripts]
+danger = "danger:main"
+rifle = "ranger.ext.rifle:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "ranger.__version__" }
+
+[tool.setuptools.package-data]
+ranger = ["data/*", "config/rc.conf", "config/rifle.conf"]
+
+[tool.setuptools.data-files]
+"share/applications" = ["doc/danger.desktop"]
+"share/man/man1" = ["doc/danger.1", "doc/rifle.1"]
+"share/doc/danger" = ["doc/colorschemes.md", "CHANGELOG.md", "HACKING.md", "README.md"]
+"share/doc/danger/config" = ["doc/config/*.conf", "doc/config/*.py", "doc/config/*.sh"]
+"share/doc/danger/config/colorschemes" = ["doc/config/colorschemes/*.py"]
+"share/doc/danger/examples" = ["examples/*"]
+"share/doc/danger/tools" = ["doc/tools/*.py"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

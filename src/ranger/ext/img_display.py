@@ -19,7 +19,6 @@ import fcntl
 import os
 import struct
 import sys
-import warnings
 import json
 from io import BytesIO
 import mmap
@@ -94,6 +93,12 @@ def get_font_dimensions():
     return (xpixels // cols if cols else 0), (ypixels // rows if rows else 0)
 
 
+def _preview_cell_dimensions():
+    # PTYs without pixel dimensions (such as YHWH's) need an estimate.
+    width, height = get_font_dimensions()
+    return width or 9, height or 18
+
+
 def image_fit_width(  # pylint: disable=too-many-positional-arguments
     width, height, max_cols, max_rows, font_width=None, font_height=None
 ):
@@ -102,20 +107,9 @@ def image_fit_width(  # pylint: disable=too-many-positional-arguments
 
     max_width = font_width * max_cols
     max_height = font_height * max_rows
-    if height > max_height:
-        if width > max_width:
-            width_scale = max_width / width
-            height_scale = max_height / height
-            min_scale = min(width_scale, height_scale)
-            return width * min_scale
-        else:
-            scale = max_height / height
-            return width * scale
-    elif width > max_width:
-        scale = max_width / width
-        return width * scale
-    else:
-        return width
+    if height == 0:
+        return min(width, max_width)
+    return min(max_width, max_height * width / height)
 
 
 class ImageDisplayError(Exception):
@@ -168,7 +162,7 @@ def _direct_kitty_supported():
     )
 
 
-def _load_preview_image(path, bounds):
+def _load_preview_image(path, bounds, sample_size=(1, 1)):
     try:
         from PIL import Image, ImageOps
     except ImportError:
@@ -176,8 +170,13 @@ def _load_preview_image(path, bounds):
 
     with Image.open(path) as source:
         image = ImageOps.exif_transpose(source).convert('RGBA')
-    image.thumbnail(bounds, Image.Resampling.LANCZOS)
-    return image
+    # ANSI samples can be rectangular on screen. Fit in physical coordinates
+    # before rounding to the dimensions of the output bitmap or cell grid.
+    width = image.width / sample_size[0]
+    height = image.height / sample_size[1]
+    scale = min(bounds[0] / width, bounds[1] / height)
+    size = (max(1, int(round(width * scale))), max(1, int(round(height * scale))))
+    return image.resize(size, Image.Resampling.LANCZOS)
 
 
 class ImageDisplayer(object):
@@ -221,7 +220,10 @@ class ANSIImageDisplayer(ImageDisplayer, FileManagerAware):
         color_count = curses.tigetnum('colors')
         if os.environ.get('COLORTERM') in ('truecolor', '24bit'):
             color_count = 1 << 24
-        image = _load_preview_image(path, (width, height * 2 if color_count >= 8 else height))
+        rows_per_cell = 2 if color_count >= 8 else 1
+        font_width, font_height = _preview_cell_dimensions()
+        image = _load_preview_image(path, (width, height * rows_per_cell),
+                                    (font_width, font_height / rows_per_cell))
         background = image.convert('RGB')
         background.paste((0, 0, 0), mask=image.getchannel('A').point(lambda alpha: 255 - alpha))
         pixels = background.load()
@@ -391,14 +393,11 @@ class W3MImageDisplayer(ImageDisplayer, FileManagerAware):
 
         width = int(output[0])
         height = int(output[1])
+        if width <= 0 or height <= 0:
+            raise ImageDisplayError('w3mimgdisplay returned invalid image dimensions', output)
 
-        # get the maximum image size preserving ratio
-        if width > max_width_pixels:
-            height = (height * max_width_pixels) // width
-            width = max_width_pixels
-        if height > max_height_pixels:
-            width = (width * max_height_pixels) // height
-            height = max_height_pixels
+        scale = min(max_width_pixels / width, max_height_pixels / height)
+        width, height = max(1, int(round(width * scale))), max(1, int(round(height * scale)))
 
         start_x = int((start_x - 0.2) * fontw) + self.fm.settings.w3m_offset
         start_y = (start_y * fonth) + self.fm.settings.w3m_offset
@@ -454,7 +453,7 @@ class ITerm2ImageDisplayer(ImageDisplayer, FileManagerAware):
             display_protocol += "Ptmux;\033\033"
             close_protocol += "\033\\"
 
-        text = "{0}]1337;File=inline=1;preserveAspectRatio=0;size={1};width={2}px:{3}{4}\n".format(
+        text = "{0}]1337;File=inline=1;preserveAspectRatio=1;size={1};width={2}px:{3}{4}\n".format(
             display_protocol,
             str(byte_size),
             str(int(image_width)),
@@ -558,7 +557,7 @@ class SixelImageDisplayer(ImageDisplayer, FileManagerAware):
         cacheable = _CacheableSixelImage(width, height, stat.st_ino)
 
         if cacheable not in self.cache:
-            font_width, font_height = get_font_dimensions()
+            font_width, font_height = _preview_cell_dimensions()
             fit_width = font_width * width
             fit_height = font_height * height
 
@@ -571,8 +570,8 @@ class SixelImageDisplayer(ImageDisplayer, FileManagerAware):
                 check_call(
                     list(MAGICK_CONVERT_CMD_BASE) + [
                         path + "[0]",
-                        "-geometry",
-                        "{0}x{1}>".format(fit_width, fit_height),
+                        "-resize",
+                        "{0}x{1}".format(fit_width, fit_height),
                         "-dither",
                         sixel_dithering,
                         "sixel:-",
@@ -807,9 +806,7 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         self.direct = _direct_kitty_supported()
         self.needs_late_init = True
         # to init in _late_init()
-        self.backend = None
         self.stream = None
-        self.pix_row, self.pix_col = (0, 0)
         self.temp_file_dir = None  # Only used when streaming is not an option
 
     def _wrap_byte_string(self, msg):
@@ -909,22 +906,6 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
             raise ImgDisplayUnsupportedException(
                 'unexpected response from terminal emulator: {r}'.format(r=resp))
 
-        # get the image manipulation backend
-        try:
-            # pillow is the default since we are not going
-            # to spawn other processes, so it _should_ be faster
-            import PIL.Image
-            self.backend = PIL.Image
-        except ImportError:
-            raise ImageDisplayError("previews using kitty graphics require PIL (pillow)")
-            # TODO: implement a wrapper class for Imagemagick process to
-            # replicate the functionality we use from im
-
-        # get dimensions of a cell in pixels
-        ret = fcntl.ioctl(sys.stdout, termios.TIOCGWINSZ,
-                          struct.pack('HHHH', 0, 0, 0, 0))
-        n_cols, n_rows, x_px_tot, y_px_tot = struct.unpack('HHHH', ret)
-        self.pix_row, self.pix_col = x_px_tot // n_rows, y_px_tot // n_cols
         self.needs_late_init = False
 
     def _handle_init_tmux(self):
@@ -949,6 +930,8 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
 
     # pylint: disable=too-many-positional-arguments
     def draw(self, path, start_x, start_y, width, height):
+        if width <= 0 or height <= 0:
+            return
         if self.direct:
             self._draw_direct(path, start_x, start_y, width, height)
             return
@@ -968,26 +951,8 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
             # U: 1=enable virtual placement using unicode placeholder
             cmds.update({'U': 1})
 
-        with warnings.catch_warnings(record=True):  # as warn:
-            warnings.simplefilter('ignore', self.backend.DecompressionBombWarning)
-            image = self.backend.open(path)
-            # TODO: find a way to send a message to the user that
-            # doesn't stop the image from displaying
-            # if warn:
-            #     raise ImageDisplayError(str(warn[-1].message))
-        box = (width * self.pix_row, height * self.pix_col)
-
-        if image.width > box[0] or image.height > box[1]:
-            scale = min(box[0] / image.width, box[1] / image.height)
-            image = image.resize((int(scale * image.width), int(scale * image.height)),
-                                 self.backend.LANCZOS)  # pylint: disable=no-member
-
-        if image.mode not in ("RGB", "RGBA"):
-            image = image.convert(
-                "RGBA" if "transparency" in image.info else "RGB"
-            )
-        # start_x += ((box[0] - image.width) // 2) // self.pix_row
-        # start_y += ((box[1] - image.height) // 2) // self.pix_col
+        font_width, font_height = _preview_cell_dimensions()
+        image = _load_preview_image(path, (width * font_width, height * font_height))
         if self.stream:
             # encode the whole image as base64
             # TODO: implement z compression
@@ -1030,24 +995,16 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
 
     # pylint: disable=too-many-positional-arguments,too-many-locals
     def _draw_direct(self, path, start_x, start_y, width, height):
-        if width <= 0 or height <= 0:
-            return
-
-        font_width, font_height = get_font_dimensions()
-        # Some PTYs (including YHWH's) report their size in cells only.
-        if not font_width or not font_height:
-            font_width, font_height = 10, 20
+        font_width, font_height = _preview_cell_dimensions()
         image = _load_preview_image(path, (width * font_width, height * font_height))
         with BytesIO() as png:
             image.save(png, format='PNG')
             payload = base64.standard_b64encode(png.getvalue())
 
         self.image_id = 1
-        cmds = {
-            'a': 'T', 't': 'd', 'f': 100, 'i': self.image_id, 'p': 1, 'C': 1, 'q': 2,
-            'c': (image.width + font_width - 1) // font_width,
-            'r': (image.height + font_height - 1) // font_height,
-        }
+        # The bitmap already fits. Cell placement dimensions can cause a
+        # terminal to stretch it again to a whole number of columns and rows.
+        cmds = {'a': 'T', 't': 'd', 'f': 100, 'i': self.image_id, 'p': 1, 'C': 1, 'q': 2}
         with temporarily_moved_cursor(start_y, start_x):
             for cmd_str in self._format_cmd_str(cmds, payload=payload):
                 self._write(cmd_str)
@@ -1166,6 +1123,7 @@ class UeberzugImageDisplayer(ImageDisplayer):
             y=start_y,
             max_width=width,
             max_height=height,
+            scaler='fit_contain',
             path=path
         )
 

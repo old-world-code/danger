@@ -8,7 +8,7 @@ import sys
 
 
 # Add relevant ranger module to PATH... there surely is a better way to do this...
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 
 def report(boolean, errormessage):

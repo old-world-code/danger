@@ -24,13 +24,12 @@ return "$return_value"
 
 from __future__ import (absolute_import, division, print_function)
 
+import os.path
 import sys
 
-# Need to find out whether or not the flag --clean was used ASAP,
-# because --clean is supposed to disable bytecode compilation
-ARGV = sys.argv[1:sys.argv.index('--')] if '--' in sys.argv else sys.argv[1:]
-sys.dont_write_bytecode = '-c' in ARGV or '--clean' in ARGV
 
-# Start Danger
-import ranger  # NOQA pylint: disable=wrong-import-position
-sys.exit(ranger.main())  # pylint: disable=no-member
+if __name__ == '__main__':
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'src'))
+    from danger import main  # pylint: disable=import-outside-toplevel
+
+    sys.exit(main())

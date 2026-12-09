@@ -10,7 +10,7 @@ Context tags provide information about the context and are Boolean values (`True
 or `False`). For example, if the tag `in_titlebar` is set, you probably want to
 know about the color of a part of the titlebar now.
 
-The default context tags are specified in `/ranger/gui/context.py` in the
+The default context tags are specified in `/src/ranger/gui/context.py` in the
 constant `CONTEXT_KEYS`. Custom tags can be specified in a custom plugin file in
 `~/.config/danger/plugins/`. The code to use follows.
 
@@ -75,7 +75,7 @@ To highlight it a different color, just [add it to your colorscheme][1]
 Implementation in the GUI Classes
 ---------------------------------
 
-The class `CursesShortcuts` in the file `/ranger/gui/curses_shortcuts.py` defines
+The class `CursesShortcuts` in the file `/src/ranger/gui/curses_shortcuts.py` defines
 the methods `color(*tags)`, `color_at(y, x, wid, *tags)` and `color_reset()`.
 This class is a superclass of `Displayable`, so these methods are available almost
 everywhere.

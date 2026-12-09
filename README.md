@@ -11,14 +11,17 @@ Use Python 3.8 or later with curses. Install into an isolated environment with
 [pipx](https://pipx.pypa.io/):
 
 ```sh
-pipx install 'git+https://github.com/the-third-mountain/danger.git'
+pipx install philes
 danger
 ```
 
-You can also clone the repository and run `python3 -m pip install .` in a virtual
-environment. To run directly from the clone, use `./danger.py` with Pillow installed.
-Danger and Ranger share the `ranger` Python package name, so install each in its
-own environment.
+For an editable install from a checkout, activate a Python virtual environment
+and run `make develop`. Use `make uninstall` in the same environment to remove
+it. The distribution is named `philes` and installs the `danger` and
+`rifle` commands. Danger and Ranger share the `ranger` Python package name,
+so install each in its own environment.
+
+To run directly from the checkout, use `./danger.py` with Pillow installed.
 
 ## Use
 
@@ -36,7 +39,7 @@ or `q` to quit.
 
 User configuration lives in `~/.config/danger` by default. Run
 `danger --copy-config=rc` or `danger --copy-config=rifle` to copy the
-[settings](ranger/config/rc.conf) or [opener rules](ranger/config/rifle.conf).
+[settings](src/ranger/config/rc.conf) or [opener rules](src/ranger/config/rifle.conf).
 See [the manual](doc/danger.pod) for options, keybindings, and optional preview
 dependencies.
 

@@ -498,7 +498,7 @@ Note: The bookmarks ' (Apostrophe) and ` (Backtick) are the same.
 =head2 RIFLE
 
 Rifle is the file opener of Danger.  It can be used as a standalone program or
-a python module.  It is located at F<$repo/ranger/ext/rifle.py>.  In contrast to
+a python module.  It is located at F<$repo/src/ranger/ext/rifle.py>.  In contrast to
 other, more simple file openers, rifle can automatically find installed
 programs so it can be used effectively out of the box on a variety of systems.
 
@@ -510,7 +510,7 @@ by typing "<rulenumber><enter>".  If you use rifle standalone, you can list all
 rules with the "-l" option and pick a rule with "-p <number>".
 
 The rules, along with further documentation, are contained in
-F<$repo/ranger/config/rifle.conf>.
+F<$repo/src/ranger/config/rifle.conf>.
 
 =head2 FLAGS
 

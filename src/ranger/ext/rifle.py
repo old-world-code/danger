@@ -24,7 +24,7 @@ from subprocess import CalledProcessError, PIPE, Popen
 import sys
 
 
-__version__ = 'rifle 1.9.4'
+__version__ = 'rifle 1.9.5'
 
 # Options and constants that a user might want to change:
 DEFAULT_PAGER = 'less'
