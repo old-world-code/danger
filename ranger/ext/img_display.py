@@ -91,7 +91,7 @@ def get_font_dimensions():
     pixels.
     """
     rows, cols, xpixels, ypixels = get_terminal_size()
-    return (xpixels // cols), (ypixels // rows)
+    return (xpixels // cols if cols else 0), (ypixels // rows if rows else 0)
 
 
 def image_fit_width(  # pylint: disable=too-many-positional-arguments
