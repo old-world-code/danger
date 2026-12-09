@@ -33,6 +33,7 @@ options: help
 help:
 	@echo 'make:                 Test and compile $(NAME).'
 	@echo 'make install:         Install $(NAME)'
+	@echo 'make develop:         Symlink $(NAME) to the source checkout'
 	@echo 'make pypi_sdist:      Release a new sdist to PyPI'
 	@echo 'make clean:           Remove the compiled files (*.pyc, *.pyo)'
 	@echo 'make doc:             Create the pydoc documentation'
@@ -54,6 +55,13 @@ install:
 	$(PYTHON) setup.py install $(SETUPOPTS) \
 		'--prefix=$(PREFIX)' '--root=$(DESTDIR)' \
 		--optimize=$(PYOPTIMIZE)
+
+develop:
+	mkdir -p "$(DESTDIR)$(PREFIX)/bin"
+	@link="$(DESTDIR)$(PREFIX)/bin/$(NAME)"; \
+	if [ "$$(readlink "$$link")" != "$(CURDIR)/danger.py" ]; then \
+		ln -sT "$(CURDIR)/danger.py" "$$link"; \
+	fi
 
 compile: clean
 	PYTHONOPTIMIZE=$(PYOPTIMIZE) $(PYTHON) -m compileall -q ranger
@@ -153,6 +161,6 @@ dist: snapshot
 todo:
 	@grep --color -Ion '\(TODO\|XXX\).*' -r ranger
 
-.PHONY: clean cleandoc compile default dist doc help install man manhtml \
+.PHONY: clean cleandoc compile default develop dist doc help install man manhtml \
 	options snapshot test test_pylint test_flake8 test_doctest test_pytest \
 	test_other todo pypi_sdist
