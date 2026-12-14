@@ -210,3 +210,7 @@ todo:
 	install man manhtml options pull-prod pull-test push-prod push-test pypi_sdist \
 	snapshot test test_pylint test_flake8 test_doctest test_pytest test_other test_py \
 	test_shellcheck todo twine uninstall
+
+
+.PHONY: db
+db: ; @cat -- README.md
