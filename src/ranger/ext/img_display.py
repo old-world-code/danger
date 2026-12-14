@@ -150,15 +150,21 @@ def register_image_displayer(nickname=None):
 
 def get_image_displayer(registry_key):
     if registry_key == 'auto':
-        registry_key = 'kitty' if _direct_kitty_supported() else 'ansi'
+        registry_key = 'kitty' if direct_kitty_supported() else 'ansi'
     image_displayer_class = IMAGE_DISPLAYER_REGISTRY[registry_key]
     return image_displayer_class()
 
 
-def _direct_kitty_supported():
+def direct_kitty_supported():
     term = os.environ.get('TERM', '')
-    return not (os.environ.get('TMUX') or term.startswith(('screen', 'tmux'))) and (
-        os.environ.get('TERM_PROGRAM') == 'yhwh-kitty-graphics' or term == 'xterm-kitty'
+    if os.environ.get('TMUX') or os.environ.get('STY') or term.startswith(('screen', 'tmux')):
+        return False
+
+    # Ghostty can use xterm-256color when its own terminfo is unavailable.
+    return (
+        term in ('xterm-kitty', 'xterm-ghostty')
+        or os.environ.get('TERM_PROGRAM') in ('yhwh-kitty-graphics', 'ghostty')
+        or os.environ.get('YHWH_PTY_GRAPHICS') == 'rgb'
     )
 
 
@@ -803,7 +809,7 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
         # the rest of the initializations that require reading stdio or raising exceptions
         # are delayed to the first draw call, since curses
         # and ranger exception handler are not online at __init__() time
-        self.direct = _direct_kitty_supported()
+        self.direct = direct_kitty_supported()
         self.needs_late_init = True
         # to init in _late_init()
         self.stream = None
@@ -997,14 +1003,18 @@ class KittyImageDisplayer(ImageDisplayer, FileManagerAware):
     def _draw_direct(self, path, start_x, start_y, width, height):
         font_width, font_height = _preview_cell_dimensions()
         image = _load_preview_image(path, (width * font_width, height * font_height))
-        with BytesIO() as png:
-            image.save(png, format='PNG')
-            payload = base64.standard_b64encode(png.getvalue())
-
         self.image_id = 1
         # The bitmap already fits. Cell placement dimensions can cause a
         # terminal to stretch it again to a whole number of columns and rows.
-        cmds = {'a': 'T', 't': 'd', 'f': 100, 'i': self.image_id, 'p': 1, 'C': 1, 'q': 2}
+        cmds = {'a': 'T', 't': 'd', 'i': self.image_id, 'p': 1, 'C': 1, 'q': 2}
+        if os.environ.get('YHWH_PTY_GRAPHICS') == 'rgb':
+            cmds.update(f=32, s=image.width, v=image.height)
+            payload = base64.standard_b64encode(image.tobytes())
+        else:
+            cmds['f'] = 100
+            with BytesIO() as png:
+                image.save(png, format='PNG')
+                payload = base64.standard_b64encode(png.getvalue())
         with temporarily_moved_cursor(start_y, start_x):
             for cmd_str in self._format_cmd_str(cmds, payload=payload):
                 self._write(cmd_str)

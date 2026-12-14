@@ -22,7 +22,7 @@ classifiers = [
 ]
 
 [project.urls]
-Source = "https://github.com/the-third-mountain/danger"
+Source = "https://github.com/old-world-code/danger"
 
 [project.scripts]
 danger = "danger:main"

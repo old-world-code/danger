@@ -234,7 +234,7 @@ class UI(  # pylint: disable=too-many-instance-attributes,too-many-public-method
 
     def handle_input(self):  # pylint: disable=too-many-branches
         key = self.win.getch()
-        if key == curses.KEY_ENTER:
+        if key in (curses.KEY_ENTER, ord('\r')):
             key = ord('\n')
         if key == 27 or (128 <= key < 256):
             # Handle special keys like ALT+X or unicode here:

@@ -1,5 +1,14 @@
 This log documents changes between stable versions.
 
+# 2026-12-14: version 1.9.7
+
+* Show bitmap previews on Linux consoles through Shdi and in Shdi/Shaddai panes.
+* Play media in the foreground with mpv and let `q` quit Danger during playback.
+
+# 2026-12-14: version 1.9.6
+
+* Use bitmap image previews by default in Ghostty.
+
 # 2019-12-31: version 1.9.3
 * Added Comic cbz/cbr previews
 * Added DjVu previews

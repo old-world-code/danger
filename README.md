@@ -28,14 +28,17 @@ To run directly from the checkout, use `./danger.py` with Pillow installed.
 Move with the arrow keys or `h`, `j`, `k`, and `l`. Press Enter to open a file
 or `q` to quit.
 
-- **Image previews** appear in the right pane. Danger uses direct Kitty graphics
-  in Kitty and the YHWH terminal, and renders into character cells in other
-  terminals. Press `zi` to toggle previews. Change `preview_images_method` in
-  `rc.conf` to select another backend, such as `sixel` or `ueberzug`.
-- **Video playback** uses [Vision](https://github.com/the-third-mountain/vision)
-  when it is on `PATH` and Danger detects X11, a Linux virtual console, or a
-  YHWH Shaddai console. Press Enter or use `:open_with vision`. Press `q`
-  in Vision to return to Danger.
+- **Image previews** appear in the right pane. Danger uses bitmap graphics in
+  Kitty, Ghostty, and the YHWH terminals. On a numbered Linux console, install
+  [Shdi 0.2 or newer](https://github.com/new-human-shell/yhwh-shaddai) for
+  DRM/KMS previews through `shdi terminal`. Danger uses character cells where
+  bitmap graphics are unavailable. Press `zi` to toggle previews or set
+  `preview_images_method` in `rc.conf` to choose a renderer.
+- **Media playback** uses mpv. Press Enter to play a video or to open a still
+  image from a Linux console or Shdi/Shaddai pane. Press `q` to exit Danger
+  during playback or on a preview. Press Esc in the player to return to the
+  file list. Use `:open_with vision` to launch
+  [Vision](https://github.com/new-human-shell/vision) separately.
 
 User configuration lives in `~/.config/danger` by default. Run
 `danger --copy-config=rc` or `danger --copy-config=rifle` to copy the

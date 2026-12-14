@@ -30,6 +30,7 @@ from ranger.core.runner import Runner
 from ranger.core.tab import Tab
 from ranger.ext import logutils
 from ranger.ext.img_display import get_image_displayer
+from ranger.ext.media import play_media
 from ranger.ext.posix_signals import call_signal_handler, delay_signal
 from ranger.ext.rifle import Rifle
 from ranger.ext.signals import SignalDispatcher
@@ -178,6 +179,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
             self.ui.suspend() if 'f' not in flags else None
         self.rifle.hook_after_executing = lambda a, b, flags: \
             self.ui.initialize() if 'f' not in flags else None
+        self.rifle.hook_open = lambda label, files, flags: play_media(self, label, files, flags)
 
         self.rifle.hook_process_open = lambda *popen_args, **popen_kws: \
             self.zombies.spawn(*popen_args, toggle_ui=True, **popen_kws)

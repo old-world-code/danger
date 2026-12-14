@@ -37,9 +37,14 @@ def main(
     from ranger.core.shared import FileManagerAware, SettingsAware
     from ranger.core.fm import FM
     from ranger.ext.logutils import setup_logging
+    from ranger.ext.media import run_on_console
     from ranger.ext.openstruct import OpenStruct
 
     ranger.args = args = parse_arguments()
+    if args.copy_config is None and not args.list_tagged_files:
+        hosted_status = run_on_console(sys.argv[1:])
+        if hosted_status is not None:
+            return hosted_status
     ranger.arg = OpenStruct(args.__dict__)  # COMPAT
     setup_logging(debug=args.debug, logfile=args.logfile)
 

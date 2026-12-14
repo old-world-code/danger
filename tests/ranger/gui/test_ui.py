@@ -1,5 +1,7 @@
 from __future__ import absolute_import
 
+from types import SimpleNamespace
+
 from ranger.gui import ui
 
 
@@ -13,6 +15,16 @@ class FileManager(object):  # pylint: disable=too-few-public-methods
 
     def notify(self, message, bad=False):
         self.notifications.append((message, bad))
+
+
+def test_enter_from_a_console_pty_uses_the_return_binding():
+    interface = ui.UI(fm=SimpleNamespace(input_is_blocked=lambda: False))
+    interface.win = SimpleNamespace(getch=lambda: ord('\r'))
+    interface.settings = SimpleNamespace(flushinput=False)
+    keys = []
+    interface.handle_key = keys.append
+    interface.handle_input()
+    assert keys == [ord('\n')]
 
 
 def test_handle_multiplexer_missing_screen_executable(monkeypatch):

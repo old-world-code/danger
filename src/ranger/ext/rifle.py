@@ -188,6 +188,9 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
     def hook_after_executing(self, command, mimetype, flags):
         pass
 
+    def hook_open(self, label, files, flags):
+        return False
+
     @staticmethod
     def hook_process_open(*popen_args, **popen_kws):
         # pylint: disable=consider-using-with
@@ -431,6 +434,8 @@ class Rifle(object):  # pylint: disable=too-many-instance-attributes
                 cmd = self.hook_command_preprocessing(cmd)
                 if cmd == ASK_COMMAND:
                     return ASK_COMMAND
+                if self.hook_open(lbl, files, squash_flags(flags + flgs)):
+                    return None
                 command = self._build_command(files, cmd, flags + flgs)
                 flags = self._app_flags
                 break
