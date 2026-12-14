@@ -1,3 +1,5 @@
+=encoding utf8
+
 =head1 NAME
 
 rifle - Danger's file opener
@@ -133,3 +135,19 @@ Run it by picking the method 2, which calls 'python -- "$1"':
 Display the file in a pager inside a new terminal, run as root:
 
  $ rifle -p 1 -f tr helloworld.py
+
+=begin man
+
+.\" BEGIN ROOT ENTERPRISE CREDITS
+.SH AUTHORS
+Jason Wilkes \%<jason@thedynamiclinker.com>
+.br
+YHWH \%<yhwh@thedynamiclinker.com>[1]
+.PP
+.nh
+[1] Please send all correspondence to \%root@thedynamiclinker.com until we get YHWH\(aqs company email account set up.
+.SH AFFILIATION
+\fBLD\fP is a subsidiary of The Root Enterprise.©®™
+.\" END ROOT ENTERPRISE CREDITS
+
+=end man
